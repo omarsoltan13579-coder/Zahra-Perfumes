@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>فحص الموقع</title>
+<style>body{font:16px/1.8 Tahoma,Arial,sans-serif;max-width:560px;margin:0 auto;padding:16px;background:#fbf8f7;color:#3a2f33}h1{font-size:1.2rem;color:#a8707e}.r{background:#fff;border:1px solid #eddfe2;border-radius:14px;padding:10px 14px;margin:10px 0;word-break:break-word}.ok{color:#2e8b57}.no{color:#c0392b}small{display:block;color:#85747a;direction:ltr;text-align:left}</style></head><body>
+<h1>فحص الاتصال</h1><p>استنى ثواني، وبعدين صوّر الشاشة وابعتها.</p><div id="o"></div>
+<script>
+var o=document.getElementById("o");
+function add(t){var d=document.createElement("div");d.className="r";d.innerHTML=t;o.appendChild(d);return d}
+function res(d,name,ok,info){d.innerHTML=name+": <b class='"+(ok?"ok":"no")+"'>"+(ok?"شغال ✓":"فيه مشكلة ✗")+"</b>"+(info?"<small>"+String(info).replace(/</g,"&lt;")+"</small>":"")}
+var DB="https://zahra-perfumes-98312-default-rtdb.europe-west1.firebasedatabase.app";
+// 1 ntfy
+var a=add("إشعار ntfy: ...");
+fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:"zahra-gfrwvhmt24t1r52hjr",title:"اختبار الموقع",message:"لو وصلك الإشعار ده يبقى ntfy شغال",tags:["white_check_mark"]})}).then(function(r){return r.text().then(function(t){res(a,"إشعار ntfy (المفروض يوصلك إشعار دلوقتي)",r.ok,r.status+" "+t.slice(0,120))})}).catch(function(e){res(a,"إشعار ntfy",false,e&&e.message)});
+// 2 goatcounter script
+var b=add("عدّاد الزوار (السكربت): ...");
+var s=document.createElement("script");s.src="https://gc.zgo.at/count.js";s.onload=function(){res(b,"عدّاد الزوار (السكربت)",true,"اتحمّل")};s.onerror=function(){res(b,"عدّاد الزوار (السكربت)",false,"اتمنع، غالباً مانع إعلانات أو حماية في المتصفح")};document.head.appendChild(s);
+// 3 goatcounter hit
+var c=add("عدّاد الزوار (تسجيل زيارة): ...");
+var im=new Image();im.onload=function(){res(c,"عدّاد الزوار (تسجيل زيارة تجربة، شوفها في Pages بإسم /diag)",true,"")};im.onerror=function(){res(c,"عدّاد الزوار (تسجيل زيارة)",false,"الطلب اتمنع أو الحساب مش بيقبل البيانات")};im.src="https://omarsoltan.goatcounter.com/count?p=/diag&t=diag&r="+encodeURIComponent(location.href)+"&rnd="+Math.random();
+// 4 firebase counters
+var d=add("Firebase (قراءة العدّاد): ...");
+fetch(DB+"/counters/orders.json").then(function(r){return r.text().then(function(t){res(d,"Firebase (قراءة العدّاد)",r.ok,r.status+" "+t.slice(0,120))})}).catch(function(e){res(d,"Firebase (قراءة العدّاد)",false,e&&e.message)});
+// 5 rules published?
+var e=add("Firebase (القواعد): ...");
+fetch(DB+"/chats/000000000000000000000000000000000000.json").then(function(r){return r.text().then(function(t){res(e,"Firebase (القواعد الجديدة منشورة)",r.ok&&t==="null",r.status+" "+t.slice(0,160)+(r.ok?"":" ← لو مكتوب Permission denied يبقى القواعد ما اتنشرتش"))})}).catch(function(x){res(e,"Firebase (القواعد)",false,x&&x.message)});
+// 6 rules block public read of orders
+var f=add("Firebase (حماية الطلبات): ...");
+fetch(DB+"/orders.json").then(function(r){res(f,"حماية الطلبات (المفروض تتمنع)",r.status===401||r.status===403,"HTTP "+r.status)}).catch(function(x){res(f,"حماية الطلبات",false,x&&x.message)});
+</script></body></html>
